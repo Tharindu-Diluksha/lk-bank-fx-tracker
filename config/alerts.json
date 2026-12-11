@@ -1,5 +1,5 @@
 {
   "_help": "Set a number to get a GitHub issue (which emails you) when that rate is at or above it. Use null to switch an alert off. After an alert fires, close its issue to get alerted again.",
-  "hnb_eur_tt_buy": { "notify_at_or_above": null },
-  "sampath_usd_tt_buy": { "notify_at_or_above": null }
+  "hnb_eur_tt_buy": { "notify_at_or_above": 360 },
+  "sampath_usd_tt_buy": { "notify_at_or_above": 330 }
 }
