@@ -50,7 +50,9 @@ async function main() {
   // Failures
   await ensureLabel('scrape-failure', 'd73a4a');
   const failIssue = await openIssue('scrape-failure');
-  if (summary.failures?.length) {
+  if (summary.failures?.length && process.env.QUIET_FAILURES) {
+    console.log('Failure noted; the next run retries and alerts if it still fails.');
+  } else if (summary.failures?.length) {
     const body = [
       `@${owner} the daily rate scrape had a problem on ${summary.date || 'today'}.`,
       '',

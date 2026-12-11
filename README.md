@@ -45,7 +45,7 @@ Each day's forecast is stored, so the chart can show what was predicted the day 
 
 Both alerts arrive as GitHub issues that @mention you, which GitHub emails to you (check *Settings → Notifications → Email* if they don't arrive).
 
-- **Scrape failed:** an issue labelled `scrape-failure` opens when a run can't read a rate, gets a comment on each further failure, and closes itself after the next good run. A screenshot of the page is saved as a run artifact to help debugging.
+- **Scrape failed:** if the 11 AM run can't read a rate, the 1:30 PM run tries again. If that also fails (or a manual run fails), an issue labelled `scrape-failure` opens. It gets a comment on each further failure, and closes itself after the next good run. A screenshot of the page is saved as a run artifact to help debugging.
 - **Rate target reached:** set your targets in `config/alerts.json`, for example `"notify_at_or_above": 360`. When the day's rate is at or above it, an issue opens. Close the issue to be alerted again next time.
 
 A sanity check rejects a value that moves more than 5% from the previous day, treating it as a misread page; that counts as a failure.

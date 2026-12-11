@@ -78,8 +78,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          # The 11 AM run stays quiet about failures: the 1:30 PM run tries again and alerts if it still fails.
+          QUIET_FAILURES: ${{ github.event.schedule == '30 5 * * *' && '1' || '' }}
         run: node scraper/notify.mjs
 
       - name: Mark run failed when a scrape failed
-        if: steps.update.outcome == 'failure'
+        if: steps.update.outcome == 'failure' && github.event.schedule != '30 5 * * *'
         run: exit 1
