@@ -1,1 +1,128 @@
-{ "forecasts": {} }
+{
+  "forecasts": {
+    "2026-12-11": {
+      "made_on": "2026-12-11",
+      "made_at": "2026-12-11T15:56:31.095Z",
+      "series": {
+        "hnb_eur_tt_buy": {
+          "method": "last value (not enough history yet)",
+          "based_on": 1,
+          "last_observed": {
+            "date": "2026-12-11",
+            "value": 352.8304
+          },
+          "points": [
+            {
+              "date": "2026-12-12",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": "Saturday"
+            },
+            {
+              "date": "2026-12-13",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": "Sunday"
+            },
+            {
+              "date": "2026-12-14",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-15",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-16",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-17",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-18",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            }
+          ]
+        },
+        "sampath_usd_tt_buy": {
+          "method": "last value (not enough history yet)",
+          "based_on": 1,
+          "last_observed": {
+            "date": "2026-12-11",
+            "value": 329
+          },
+          "points": [
+            {
+              "date": "2026-12-12",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": "Saturday"
+            },
+            {
+              "date": "2026-12-13",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": "Sunday"
+            },
+            {
+              "date": "2026-12-14",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-15",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-16",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-17",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-18",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}
