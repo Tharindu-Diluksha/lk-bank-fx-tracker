@@ -2,7 +2,7 @@
   "forecasts": {
     "2026-12-11": {
       "made_on": "2026-12-11",
-      "made_at": "2026-12-11T15:56:31.095Z",
+      "made_at": "2026-12-11T15:58:18.124Z",
       "series": {
         "hnb_eur_tt_buy": {
           "method": "last value (not enough history yet)",
