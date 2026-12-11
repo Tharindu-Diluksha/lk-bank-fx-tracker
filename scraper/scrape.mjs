@@ -38,6 +38,20 @@ export function parseSampathTimestamp(text) {
   return out;
 }
 
+/** Reads HNB's "Last updated : 2026-12-11" (also accepts 11/12/2026 or 11 December 2026). */
+export function parseHnbDate(text) {
+  const after = /Last updated\s*:?\s*([^|]{0,40})/i.exec(text || '');
+  if (!after) return null;
+  const t = after[1];
+  let m = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+  const pad = (x) => String(x).padStart(2, '0');
+  if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  m = /(\d{1,2})[/.](\d{1,2})[/.](\d{4})/.exec(t);
+  if (m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  const d = parseSampathTimestamp(t);
+  return d ? d.slice(0, 10) : null;
+}
+
 /** Finds a value in an HTML table: row whose cells include `code`, column whose header matches `headerRe`. */
 async function readTableCell(page, code, headerRe) {
   return page.evaluate(
@@ -85,9 +99,17 @@ async function scrapeHnb(context) {
     const cell = await readTableCell(page, 'EUR', /telegraphic transfer buying|t\/?t buying/i);
     const value = cell && parseNumber(cell.raw);
     if (value == null) throw new Error(`HNB: EUR T/T buying cell not found (${JSON.stringify(cell)})`);
-    const pageText = await page.evaluate(() => document.body.innerText);
-    const m = /Last updated\s*:\s*(\d{4}-\d{2}-\d{2})/i.exec(pageText);
-    return { value, published: m ? m[1] : null, source: HNB_URL };
+    // The "Last updated" date can render a moment after the table.
+    await page
+      .waitForFunction(() => /Last updated\s*:?\s*\d/i.test(document.body.textContent), null, { timeout: 15000 })
+      .catch(() => {});
+    const pageText = await page.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
+    const published = parseHnbDate(pageText);
+    if (!published) {
+      const i = pageText.search(/Last updated/i);
+      console.error(`HNB: could not read the page date near: ${JSON.stringify(pageText.slice(Math.max(i, 0), i + 120))}`);
+    }
+    return { value, published, source: HNB_URL };
   } catch (err) {
     await debugDump(page, 'hnb');
     throw err;

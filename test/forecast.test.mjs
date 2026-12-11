@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { colomboDate, closedReason, forecastSeries, observations, addDays } from '../scraper/forecast.mjs';
-import { parseSampathTimestamp, parseNumber } from '../scraper/scrape.mjs';
+import { parseSampathTimestamp, parseNumber, parseHnbDate } from '../scraper/scrape.mjs';
 
 const holidays = { '2026-12-23': 'Unduvap Full Moon Poya', '2026-12-25': 'Christmas Day' };
 
@@ -22,6 +22,8 @@ test('Sampath timestamp parsing', () => {
   assert.equal(parseSampathTimestamp('Monday, 1st March 2027 12:05:00 PM'), '2027-03-01T12:05:00');
   assert.equal(parseSampathTimestamp('Monday, 1st March 2027 12:05:00 AM'), '2027-03-01T00:05:00');
   assert.equal(parseNumber('1,329.50'), 1329.5);
+  assert.equal(parseHnbDate('Exchange Rates Last updated : 2026-12-11 Rates are given'), '2026-12-11');
+  assert.equal(parseHnbDate('Last updated: 11/12/2026'), '2026-12-11');
 });
 
 test('observations keep one value per bank publication date', () => {

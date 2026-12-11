@@ -74,7 +74,11 @@ async function main() {
       continue;
     }
     record[key] = s.value;
-    record[pubKey] = s.published;
+    let published = s.published;
+    // If the page date can't be read on a closed day with an unchanged rate, it is the last published rate.
+    const prevRec = others.filter((r) => r.date < today && typeof r[key] === 'number').at(-1);
+    if (!published && prevRec && prevRec[key] === s.value && closedReason(today, holidays)) published = prevRec[pubKey];
+    record[pubKey] = published;
   }
 
   const gotSomething = record.hnb_eur_tt_buy != null || record.sampath_usd_tt_buy != null;
