@@ -1,0 +1,63 @@
+# LK bank FX tracker
+
+Tracks two Sri Lankan bank rates every day, straight from the banks' own websites (not CBSL):
+
+- **HNB** euro (EUR) telegraphic transfer (T/T) buying rate, from <https://www.hnb.lk/exchange-rates>
+- **Sampath Bank** US dollar (USD) T/T buying rate, from <https://www.sampath.lk/rates-and-charges?activeTab=exchange-rates>
+
+It keeps the history, makes a 7-day forecast, and charts the forecast against what actually happened, to help pick a good day to convert foreign currency to rupees.
+
+**Dashboard:** <https://tharindu-diluksha.github.io/lk-bank-fx-tracker/>
+
+Everything runs on free GitHub features: Actions for the daily job, the repo itself for storage, Pages for the website, and Issues for email alerts.
+
+## How it works
+
+| Part | Where |
+|---|---|
+| Daily job (11:00 AM and 1:30 PM Sri Lanka time) | `.github/workflows/daily.yml` |
+| Scraper (headless Chromium via Playwright, as both pages render with JavaScript) | `scraper/scrape.mjs` |
+| Save the day, forecast, write alert summary | `scraper/update.mjs` |
+| Forecast and bank-holiday logic | `scraper/forecast.mjs` |
+| Email alerts via GitHub issues | `scraper/notify.mjs` |
+| Data (one record per calendar day) | `docs/data/rates.json` |
+| Every forecast ever made, keyed by the day it was made | `docs/data/forecasts.json` |
+| Bank holidays | `docs/data/holidays-lk.json` |
+| Dashboard | `docs/index.html`, `docs/app.js` |
+
+The second run at 1:30 PM is a safety net in case a bank updates late or the first run fails; it replaces that day's record. GitHub can start scheduled runs a little late on busy days.
+
+### Data
+
+Each record in `rates.json` is one calendar day (Sri Lanka time). On weekends and bank holidays the banks don't publish, so the record holds the last published rate and `closed` names the reason. `hnb_published` / `sampath_published` show the date the bank's page gave for the rate.
+
+### Forecast
+
+7 calendar days ahead. Open days use a damped-trend model (Holt's method, parameters re-fitted each day on up to 90 business days of history). Weekends and bank holidays carry the previous day's value, as that is what the banks do. Until there are 5 business days of history, the forecast is simply the last rate. The "likely range" is about a 95% band based on recent one-day errors. It is a statistical guess, not advice.
+
+Each day's forecast is stored, so the chart can show what was predicted the day before against the actual rate, with the average error.
+
+### Bank holidays
+
+`docs/data/holidays-lk.json` lists 2026 and 2027 holidays. Add next year's dates once the government gazettes them (the Central Bank's "Bank Holidays" page lists them), usually around mid-year.
+
+## Alerts
+
+Both alerts arrive as GitHub issues that @mention you, which GitHub emails to you (check *Settings → Notifications → Email* if they don't arrive).
+
+- **Scrape failed:** an issue labelled `scrape-failure` opens when a run can't read a rate, gets a comment on each further failure, and closes itself after the next good run. A screenshot of the page is saved as a run artifact to help debugging.
+- **Rate target reached:** set your targets in `config/alerts.json`, for example `"notify_at_or_above": 360`. When the day's rate is at or above it, an issue opens. Close the issue to be alerted again next time.
+
+A sanity check rejects a value that moves more than 5% from the previous day, treating it as a misread page; that counts as a failure.
+
+## Run it yourself
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+npm run update            # scrapes and updates docs/data
+node scraper/scrape.mjs   # only prints what the banks show now
+```
+
+To run the job on demand: **Actions → Daily exchange rates → Run workflow**.

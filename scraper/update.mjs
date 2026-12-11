@@ -1,0 +1,132 @@
+// Daily job: scrape both banks, save today's record, refresh the forecast,
+// and write a summary that the workflow turns into alerts.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { scrapeAll } from './scrape.mjs';
+import { SERIES, colomboDate, closedReason, forecastSeries, observations } from './forecast.mjs';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const DATA = path.join(ROOT, 'docs', 'data');
+const FILES = {
+  rates: path.join(DATA, 'rates.json'),
+  forecasts: path.join(DATA, 'forecasts.json'),
+  holidays: path.join(DATA, 'holidays-lk.json'),
+  alerts: path.join(ROOT, 'config', 'alerts.json'),
+  summary: path.join(ROOT, 'run-summary.json'),
+};
+
+// A day-to-day move bigger than this is treated as a misread page, not a real rate.
+const MAX_DAILY_MOVE = 0.05;
+const SANE_RANGE = [50, 2000];
+
+async function readJson(file, fallback) {
+  try {
+    return JSON.parse(await fs.readFile(file, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return fallback;
+    throw err;
+  }
+}
+
+async function writeJson(file, data) {
+  await fs.writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+function validate(key, value, records) {
+  if (value < SANE_RANGE[0] || value > SANE_RANGE[1]) return `value ${value} is outside ${SANE_RANGE.join('-')}`;
+  const obs = observations(records, key);
+  const last = obs[obs.length - 1];
+  if (last && Math.abs(value - last.value) / last.value > MAX_DAILY_MOVE) {
+    return `value ${value} moved more than ${MAX_DAILY_MOVE * 100}% from ${last.value} (${last.date})`;
+  }
+  return null;
+}
+
+async function main() {
+  const now = new Date();
+  const today = process.env.FORCE_DATE || colomboDate(now);
+  const holidaysFile = await readJson(FILES.holidays, { holidays: {} });
+  const holidays = holidaysFile.holidays || {};
+  const ratesFile = await readJson(FILES.rates, { records: [] });
+  const records = ratesFile.records;
+  const forecasts = await readJson(FILES.forecasts, { forecasts: {} });
+  const alerts = await readJson(FILES.alerts, {});
+
+  // MOCK_SCRAPE lets you test the pipeline offline with a JSON result instead of the banks.
+  const scraped = process.env.MOCK_SCRAPE ? JSON.parse(process.env.MOCK_SCRAPE) : await scrapeAll();
+  console.log('Scraped:', JSON.stringify(scraped));
+
+  const failures = [];
+  const existing = records.find((r) => r.date === today);
+  const record = existing ? { ...existing } : { date: today };
+  const others = records.filter((r) => r.date !== today);
+
+  const map = { hnb: ['hnb_eur_tt_buy', 'hnb_published'], sampath: ['sampath_usd_tt_buy', 'sampath_published'] };
+  for (const [bank, [key, pubKey]] of Object.entries(map)) {
+    const s = scraped[bank];
+    if (!s || s.error) {
+      failures.push(`${SERIES[key].label}: ${s?.error || 'no result'}`);
+      continue;
+    }
+    const problem = validate(key, s.value, others);
+    if (problem) {
+      failures.push(`${SERIES[key].label}: rejected, ${problem}`);
+      continue;
+    }
+    record[key] = s.value;
+    record[pubKey] = s.published;
+  }
+
+  const gotSomething = record.hnb_eur_tt_buy != null || record.sampath_usd_tt_buy != null;
+  if (gotSomething) {
+    record.closed = closedReason(today, holidays);
+    record.scraped_at = now.toISOString();
+    ratesFile.records = [...others, record].sort((a, b) => a.date.localeCompare(b.date));
+    ratesFile.updated_at = now.toISOString();
+    await writeJson(FILES.rates, ratesFile);
+  }
+
+  // Forecast the 7 calendar days after today. Re-running the same day replaces that day's forecast.
+  const fc = { made_on: today, made_at: now.toISOString(), series: {} };
+  for (const key of Object.keys(SERIES)) {
+    const f = forecastSeries(ratesFile.records, key, today, holidays, 7);
+    if (f) fc.series[key] = f;
+  }
+  if (Object.keys(fc.series).length) {
+    forecasts.forecasts[today] = fc;
+    await writeJson(FILES.forecasts, forecasts);
+  }
+
+  // Rate-target alerts: today's value at or above the user's threshold.
+  const targetHits = [];
+  for (const key of Object.keys(SERIES)) {
+    const target = alerts[key]?.notify_at_or_above;
+    const value = record[key];
+    if (typeof target === 'number' && typeof value === 'number' && value >= target) {
+      targetHits.push({ key, label: SERIES[key].label, value, target, published: record[SERIES[key].publishedKey] });
+    }
+  }
+
+  // A business day where a bank still shows an older date is worth noting (not a failure).
+  const stale = [];
+  if (!closedReason(today, holidays)) {
+    for (const key of Object.keys(SERIES)) {
+      const pub = record[SERIES[key].publishedKey];
+      if (pub && pub.slice(0, 10) < today) stale.push(`${SERIES[key].label} still shows ${pub.slice(0, 10)}`);
+    }
+  }
+
+  const summary = { date: today, record, failures, targetHits, stale, forecast: fc.series };
+  await writeJson(FILES.summary, summary);
+  console.log(JSON.stringify(summary, null, 2));
+  if (failures.length) {
+    console.error(`Failures:\n- ${failures.join('\n- ')}`);
+    process.exitCode = 1;
+  }
+}
+
+main().catch(async (err) => {
+  console.error(err);
+  await writeJson(FILES.summary, { failures: [`Unexpected error: ${err.message}`], targetHits: [], stale: [] }).catch(() => {});
+  process.exitCode = 1;
+});

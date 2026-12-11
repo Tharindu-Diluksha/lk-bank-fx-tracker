@@ -1,0 +1,15 @@
+{
+  "name": "lk-bank-fx-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daily HNB EUR and Sampath USD T/T buying rates with history and a 7-day forecast",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "update": "node scraper/update.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}

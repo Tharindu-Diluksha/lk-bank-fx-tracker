@@ -1,0 +1,67 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { colomboDate, closedReason, forecastSeries, observations, addDays } from '../scraper/forecast.mjs';
+import { parseSampathTimestamp, parseNumber } from '../scraper/scrape.mjs';
+
+const holidays = { '2026-12-23': 'Unduvap Full Moon Poya', '2026-12-25': 'Christmas Day' };
+
+test('Colombo date rolls over at 18:30 UTC', () => {
+  assert.equal(colomboDate(new Date('2026-12-11T18:29:00Z')), '2026-12-11');
+  assert.equal(colomboDate(new Date('2026-12-11T18:30:00Z')), '2026-12-12');
+});
+
+test('weekends and holidays are closed', () => {
+  assert.equal(closedReason('2026-12-12', holidays), 'Saturday');
+  assert.equal(closedReason('2026-12-13', holidays), 'Sunday');
+  assert.equal(closedReason('2026-12-23', holidays), 'Unduvap Full Moon Poya');
+  assert.equal(closedReason('2026-12-14', holidays), null);
+});
+
+test('Sampath timestamp parsing', () => {
+  assert.equal(parseSampathTimestamp('Friday, 11th December 2026 08:24:50 AM'), '2026-12-11T08:24:50');
+  assert.equal(parseSampathTimestamp('Monday, 1st March 2027 12:05:00 PM'), '2027-03-01T12:05:00');
+  assert.equal(parseSampathTimestamp('Monday, 1st March 2027 12:05:00 AM'), '2027-03-01T00:05:00');
+  assert.equal(parseNumber('1,329.50'), 1329.5);
+});
+
+test('observations keep one value per bank publication date', () => {
+  const recs = [
+    { date: '2026-12-11', hnb_eur_tt_buy: 350, hnb_published: '2026-12-11' },
+    { date: '2026-12-12', hnb_eur_tt_buy: 350, hnb_published: '2026-12-11' },
+    { date: '2026-12-14', hnb_eur_tt_buy: 352, hnb_published: '2026-12-14' },
+  ];
+  assert.deepEqual(observations(recs, 'hnb_eur_tt_buy'), [
+    { date: '2026-12-11', value: 350 },
+    { date: '2026-12-14', value: 352 },
+  ]);
+});
+
+test('forecast covers 7 calendar days and carries values over closed days', () => {
+  // Steady upward trend on business days.
+  const recs = [];
+  let v = 330;
+  for (let d = '2026-11-02'; d <= '2026-12-18'; d = addDays(d, 1)) {
+    if (closedReason(d, holidays)) continue;
+    recs.push({ date: d, sampath_usd_tt_buy: v, sampath_published: `${d}T08:00:00` });
+    v += 0.25;
+  }
+  const f = forecastSeries(recs, 'sampath_usd_tt_buy', '2026-12-18', holidays, 7);
+  assert.equal(f.points.length, 7);
+  assert.deepEqual(f.points.map((p) => p.date), ['2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']);
+  const [sat, sun, mon, tue, poya, thu, xmas] = f.points;
+  assert.equal(sat.closed, 'Saturday');
+  assert.equal(sat.value, recs.at(-1).sampath_usd_tt_buy); // carries Friday's actual
+  assert.equal(sun.value, sat.value);
+  assert.equal(mon.closed, null);
+  assert.ok(mon.value > sat.value, 'trend continues on Monday');
+  assert.ok(tue.value > mon.value);
+  assert.equal(poya.value, tue.value);
+  assert.ok(thu.value > poya.value);
+  assert.equal(xmas.value, thu.value);
+});
+
+test('with little history the forecast is the last value', () => {
+  const recs = [{ date: '2026-12-11', hnb_eur_tt_buy: 352.8304, hnb_published: '2026-12-11' }];
+  const f = forecastSeries(recs, 'hnb_eur_tt_buy', '2026-12-11', holidays, 7);
+  assert.ok(f.points.every((p) => p.value === 352.8304));
+});

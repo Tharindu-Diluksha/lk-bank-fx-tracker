@@ -1,0 +1,85 @@
+name: Daily exchange rates
+
+on:
+  schedule:
+    # 05:30 UTC = 11:00 AM Sri Lanka time. GitHub can start scheduled runs late on busy days.
+    - cron: '30 5 * * *'
+    # 08:00 UTC = 1:30 PM Sri Lanka time: a second look in case a bank updated late
+    # or the first run failed. It replaces the same day's record.
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-rates
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run tests
+        run: npm test
+
+      - name: Scrape, store and forecast
+        id: update
+        env:
+          DEBUG_DIR: debug
+        run: npm run update
+        continue-on-error: true
+
+      - name: Save debug pages
+        if: steps.update.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-pages
+          path: debug/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then
+            echo "No data changes"
+          else
+            git commit -m "Rates for $(TZ=Asia/Colombo date +%F)"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Send alerts
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: node scraper/notify.mjs
+
+      - name: Mark run failed when a scrape failed
+        if: steps.update.outcome == 'failure'
+        run: exit 1
