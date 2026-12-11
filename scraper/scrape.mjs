@@ -77,6 +77,18 @@ async function readTableCell(page, code, headerRe) {
 }
 
 async function debugDump(page, name) {
+  try {
+    const info = await page.evaluate(() => ({
+      url: location.href,
+      title: document.title,
+      text: (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 400),
+      tables: document.querySelectorAll('table').length,
+      tds: document.querySelectorAll('td').length,
+    }));
+    console.error(`${name} page state: ${JSON.stringify(info)}`);
+  } catch (err) {
+    console.error(`${name} page state unavailable: ${err.message}`);
+  }
   if (!process.env.DEBUG_DIR) return;
   try {
     await fs.mkdir(process.env.DEBUG_DIR, { recursive: true });
@@ -90,7 +102,8 @@ async function debugDump(page, name) {
 async function scrapeHnb(context) {
   const page = await context.newPage();
   try {
-    await page.goto(HNB_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const resp = await page.goto(HNB_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    console.error(`hnb: HTTP ${resp?.status()}`);
     await page.waitForFunction(
       () => [...document.querySelectorAll('td')].some((td) => td.textContent.trim() === 'EUR'),
       null,
@@ -121,7 +134,8 @@ async function scrapeHnb(context) {
 async function scrapeSampath(context) {
   const page = await context.newPage();
   try {
-    await page.goto(SAMPATH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const resp = await page.goto(SAMPATH_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    console.error(`sampath: HTTP ${resp?.status()}`);
     const hasUsdRow = () =>
       page.evaluate(() => [...document.querySelectorAll('td')].some((td) => td.textContent.trim() === 'USD'));
     // The rates sit behind a "Daily Exchange Rates" tab inside the Exchange Rates panel.
