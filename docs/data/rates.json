@@ -17,7 +17,16 @@
       "sampath_published": "2026-12-11T08:24:50",
       "closed": "Sunday",
       "scraped_at": "2026-12-12T23:39:13.397Z"
+    },
+    {
+      "date": "2026-12-14",
+      "hnb_eur_tt_buy": 352.8304,
+      "hnb_published": "2026-12-11",
+      "sampath_usd_tt_buy": 329,
+      "sampath_published": "2026-12-11T08:24:50",
+      "closed": null,
+      "scraped_at": "2026-12-13T20:11:32.494Z"
     }
   ],
-  "updated_at": "2026-12-12T23:39:13.397Z"
+  "updated_at": "2026-12-13T20:11:32.494Z"
 }
