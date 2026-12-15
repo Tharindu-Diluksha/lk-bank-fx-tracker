@@ -15,7 +15,7 @@ Everything runs on free GitHub features: Actions for the daily job, the repo its
 
 | Part | Where |
 |---|---|
-| Daily job (11:00 AM and 1:30 PM Sri Lanka time) | `.github/workflows/daily.yml` |
+| Daily job (about 10:47 AM, 1:13 PM, 3:43 PM and 7:07 PM Sri Lanka time) | `.github/workflows/daily.yml` |
 | Scraper (headless Chromium via Playwright, as both pages render with JavaScript) | `scraper/scrape.mjs` |
 | Save the day, forecast, write alert summary | `scraper/update.mjs` |
 | Forecast and bank-holiday logic | `scraper/forecast.mjs` |
@@ -25,7 +25,7 @@ Everything runs on free GitHub features: Actions for the daily job, the repo its
 | Bank holidays | `docs/data/holidays-lk.json` |
 | Dashboard | `docs/index.html`, `docs/app.js` |
 
-The second run at 1:30 PM is a safety net in case a bank updates late or the first run fails; it replaces that day's record. GitHub can start scheduled runs a little late on busy days.
+The later runs are a safety net in case a bank updates late or an earlier run fails; each replaces that day's record. GitHub often starts scheduled runs hours late, so a run that starts before 9 AM Sri Lanka time saves the previous day's rates (unless a bank already shows today's date). If a later run can't read a bank but an earlier run already saved that day's rate, the saved rate is kept and it doesn't count as a failure.
 
 ### Data
 
@@ -45,7 +45,7 @@ Each day's forecast is stored, so the chart can show what was predicted the day 
 
 Both alerts arrive as GitHub issues that @mention you, which GitHub emails to you (check *Settings → Notifications → Email* if they don't arrive).
 
-- **Scrape failed:** if the 11 AM run can't read a rate, the 1:30 PM run tries again. If that also fails (or a manual run fails), an issue labelled `scrape-failure` opens. It gets a comment on each further failure, and closes itself after the next good run. A screenshot of the page is saved as a run artifact to help debugging.
+- **Scrape failed:** if a run can't read a rate, the next run tries again. If the last run of the day (7:07 PM slot) still has no rate for the day (or a manual run fails), an issue labelled `scrape-failure` opens. It gets a comment on each further failure, and closes itself after the next good run. A screenshot of the page is saved as a run artifact to help debugging.
 - **Rate target reached:** set your targets in `config/alerts.json`, for example `"notify_at_or_above": 360`. When the day's rate is at or above it, an issue opens. Close the issue to be alerted again next time.
 
 A sanity check rejects a value that moves more than 5% from the previous day, treating it as a misread page; that counts as a failure.

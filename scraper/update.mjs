@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { scrapeAll } from './scrape.mjs';
-import { SERIES, colomboDate, closedReason, forecastSeries, observations } from './forecast.mjs';
+import { SERIES, recordDate, closedReason, forecastSeries, observations } from './forecast.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DATA = path.join(ROOT, 'docs', 'data');
@@ -44,7 +44,6 @@ function validate(key, value, records) {
 
 async function main() {
   const now = new Date();
-  const today = process.env.FORCE_DATE || colomboDate(now);
   const holidaysFile = await readJson(FILES.holidays, { holidays: {} });
   const holidays = holidaysFile.holidays || {};
   const ratesFile = await readJson(FILES.rates, { records: [] });
@@ -56,7 +55,13 @@ async function main() {
   const scraped = process.env.MOCK_SCRAPE ? JSON.parse(process.env.MOCK_SCRAPE) : await scrapeAll();
   console.log('Scraped:', JSON.stringify(scraped));
 
+  // Which calendar day this run's rates belong to (a late night run saves yesterday's).
+  const today = process.env.FORCE_DATE || recordDate(now, [scraped.hnb?.published, scraped.sampath?.published]);
+  console.log(`Saving as ${today}`);
+
   const failures = [];
+  const kept = [];
+  let scrapedAny = false;
   const existing = records.find((r) => r.date === today);
   const record = existing ? { ...existing } : { date: today };
   const others = records.filter((r) => r.date !== today);
@@ -65,7 +70,13 @@ async function main() {
   for (const [bank, [key, pubKey]] of Object.entries(map)) {
     const s = scraped[bank];
     if (!s || s.error) {
-      failures.push(`${SERIES[key].label}: ${s?.error || 'no result'}`);
+      const reason = `${SERIES[key].label}: ${s?.error || 'no result'}`;
+      // An earlier run already saved this day's rate, so a later miss loses nothing.
+      const pub = existing?.[pubKey];
+      const haveDay =
+        typeof existing?.[key] === 'number' && (closedReason(today, holidays) || (pub && pub.slice(0, 10) >= today));
+      if (haveDay) kept.push(`${reason} (kept the rate an earlier run saved for ${today})`);
+      else failures.push(reason);
       continue;
     }
     const problem = validate(key, s.value, others);
@@ -74,6 +85,7 @@ async function main() {
       continue;
     }
     record[key] = s.value;
+    scrapedAny = true;
     let published = s.published;
     // If the page date can't be read on a closed day with an unchanged rate, it is the last published rate.
     const prevRec = others.filter((r) => r.date < today && typeof r[key] === 'number').at(-1);
@@ -81,8 +93,7 @@ async function main() {
     record[pubKey] = published;
   }
 
-  const gotSomething = record.hnb_eur_tt_buy != null || record.sampath_usd_tt_buy != null;
-  if (gotSomething) {
+  if (scrapedAny) {
     record.closed = closedReason(today, holidays);
     record.scraped_at = now.toISOString();
     ratesFile.records = [...others, record].sort((a, b) => a.date.localeCompare(b.date));
@@ -120,9 +131,10 @@ async function main() {
     }
   }
 
-  const summary = { date: today, record, failures, targetHits, stale, forecast: fc.series };
+  const summary = { date: today, record, failures, kept, targetHits, stale, forecast: fc.series };
   await writeJson(FILES.summary, summary);
   console.log(JSON.stringify(summary, null, 2));
+  if (kept.length) console.error(`Not counted as failures:\n- ${kept.join('\n- ')}`);
   if (failures.length) {
     console.error(`Failures:\n- ${failures.join('\n- ')}`);
     process.exitCode = 1;

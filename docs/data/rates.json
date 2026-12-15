@@ -10,6 +10,15 @@
       "scraped_at": "2026-12-11T16:04:36.656Z"
     },
     {
+      "date": "2026-12-12",
+      "hnb_eur_tt_buy": 352.8304,
+      "hnb_published": "2026-12-11",
+      "sampath_usd_tt_buy": 329,
+      "sampath_published": "2026-12-11T08:24:50",
+      "closed": "Saturday",
+      "scraped_at": "2026-12-12T20:57:56.758Z"
+    },
+    {
       "date": "2026-12-13",
       "hnb_eur_tt_buy": 352.8304,
       "hnb_published": "2026-12-11",
@@ -20,12 +29,12 @@
     },
     {
       "date": "2026-12-14",
-      "hnb_eur_tt_buy": 352.8304,
-      "hnb_published": "2026-12-11",
-      "sampath_usd_tt_buy": 329,
-      "sampath_published": "2026-12-11T08:24:50",
+      "hnb_eur_tt_buy": 353.03,
+      "hnb_published": "2026-12-14",
+      "sampath_usd_tt_buy": 328.75,
+      "sampath_published": "2026-12-14T08:14:24",
       "closed": null,
-      "scraped_at": "2026-12-13T23:27:30.269Z"
+      "scraped_at": "2026-12-14T23:06:43.691Z"
     },
     {
       "date": "2026-12-15",

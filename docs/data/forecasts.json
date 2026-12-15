@@ -124,6 +124,130 @@
         }
       }
     },
+    "2026-12-12": {
+      "made_on": "2026-12-12",
+      "made_at": "2026-12-15T11:59:09.247Z",
+      "series": {
+        "hnb_eur_tt_buy": {
+          "method": "last value (not enough history yet)",
+          "based_on": 1,
+          "last_observed": {
+            "date": "2026-12-11",
+            "value": 352.8304
+          },
+          "points": [
+            {
+              "date": "2026-12-13",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": "Sunday"
+            },
+            {
+              "date": "2026-12-14",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-15",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-16",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-17",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-18",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-19",
+              "value": 352.8304,
+              "lo": null,
+              "hi": null,
+              "closed": "Saturday"
+            }
+          ]
+        },
+        "sampath_usd_tt_buy": {
+          "method": "last value (not enough history yet)",
+          "based_on": 1,
+          "last_observed": {
+            "date": "2026-12-11",
+            "value": 329
+          },
+          "points": [
+            {
+              "date": "2026-12-13",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": "Sunday"
+            },
+            {
+              "date": "2026-12-14",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-15",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-16",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-17",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-18",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-19",
+              "value": 329,
+              "lo": null,
+              "hi": null,
+              "closed": "Saturday"
+            }
+          ]
+        }
+      }
+    },
     "2026-12-13": {
       "made_on": "2026-12-13",
       "made_at": "2026-12-12T23:39:13.397Z",
@@ -250,61 +374,61 @@
     },
     "2026-12-14": {
       "made_on": "2026-12-14",
-      "made_at": "2026-12-13T23:27:30.269Z",
+      "made_at": "2026-12-15T11:59:09.767Z",
       "series": {
         "hnb_eur_tt_buy": {
           "method": "last value (not enough history yet)",
-          "based_on": 1,
+          "based_on": 2,
           "last_observed": {
-            "date": "2026-12-11",
-            "value": 352.8304
+            "date": "2026-12-14",
+            "value": 353.03
           },
           "points": [
             {
               "date": "2026-12-15",
-              "value": 352.8304,
+              "value": 353.03,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-16",
-              "value": 352.8304,
+              "value": 353.03,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-17",
-              "value": 352.8304,
+              "value": 353.03,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-18",
-              "value": 352.8304,
+              "value": 353.03,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-19",
-              "value": 352.8304,
+              "value": 353.03,
               "lo": null,
               "hi": null,
               "closed": "Saturday"
             },
             {
               "date": "2026-12-20",
-              "value": 352.8304,
+              "value": 353.03,
               "lo": null,
               "hi": null,
               "closed": "Sunday"
             },
             {
               "date": "2026-12-21",
-              "value": 352.8304,
+              "value": 353.03,
               "lo": null,
               "hi": null,
               "closed": null
@@ -313,57 +437,57 @@
         },
         "sampath_usd_tt_buy": {
           "method": "last value (not enough history yet)",
-          "based_on": 1,
+          "based_on": 2,
           "last_observed": {
-            "date": "2026-12-11",
-            "value": 329
+            "date": "2026-12-14",
+            "value": 328.75
           },
           "points": [
             {
               "date": "2026-12-15",
-              "value": 329,
+              "value": 328.75,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-16",
-              "value": 329,
+              "value": 328.75,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-17",
-              "value": 329,
+              "value": 328.75,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-18",
-              "value": 329,
+              "value": 328.75,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-19",
-              "value": 329,
+              "value": 328.75,
               "lo": null,
               "hi": null,
               "closed": "Saturday"
             },
             {
               "date": "2026-12-20",
-              "value": 329,
+              "value": 328.75,
               "lo": null,
               "hi": null,
               "closed": "Sunday"
             },
             {
               "date": "2026-12-21",
-              "value": 329,
+              "value": 328.75,
               "lo": null,
               "hi": null,
               "closed": null
@@ -374,11 +498,11 @@
     },
     "2026-12-15": {
       "made_on": "2026-12-15",
-      "made_at": "2026-12-15T04:57:03.944Z",
+      "made_at": "2026-12-15T11:59:10.154Z",
       "series": {
         "hnb_eur_tt_buy": {
           "method": "last value (not enough history yet)",
-          "based_on": 2,
+          "based_on": 3,
           "last_observed": {
             "date": "2026-12-15",
             "value": 351.4998
@@ -437,7 +561,7 @@
         },
         "sampath_usd_tt_buy": {
           "method": "last value (not enough history yet)",
-          "based_on": 2,
+          "based_on": 3,
           "last_observed": {
             "date": "2026-12-15",
             "value": 329

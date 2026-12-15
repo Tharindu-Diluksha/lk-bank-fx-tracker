@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { colomboDate, closedReason, forecastSeries, observations, addDays } from '../scraper/forecast.mjs';
+import { colomboDate, closedReason, forecastSeries, observations, addDays, recordDate } from '../scraper/forecast.mjs';
 import { parseSampathTimestamp, parseNumber, parseHnbDate } from '../scraper/scrape.mjs';
 
 const holidays = { '2026-12-23': 'Unduvap Full Moon Poya', '2026-12-25': 'Christmas Day' };
@@ -8,6 +8,18 @@ const holidays = { '2026-12-23': 'Unduvap Full Moon Poya', '2026-12-25': 'Christ
 test('Colombo date rolls over at 18:30 UTC', () => {
   assert.equal(colomboDate(new Date('2026-12-11T18:29:00Z')), '2026-12-11');
   assert.equal(colomboDate(new Date('2026-12-11T18:30:00Z')), '2026-12-12');
+});
+
+test('a run before 9 AM Colombo saves the previous day unless a bank shows today', () => {
+  // 23:06 UTC on 14 Dec is 4:36 AM on 15 Dec in Colombo: the banks still show Monday's rates.
+  assert.equal(recordDate(new Date('2026-12-14T23:06:00Z'), ['2026-12-14', '2026-12-14T08:14:24']), '2026-12-14');
+  assert.equal(recordDate(new Date('2026-12-14T23:06:00Z'), []), '2026-12-14');
+  // 8:50 AM Colombo, Sampath already published today's rate.
+  assert.equal(recordDate(new Date('2026-12-15T03:20:00Z'), ['2026-12-14', '2026-12-15T08:10:34']), '2026-12-15');
+  // 10:27 AM Colombo is today whatever the pages show.
+  assert.equal(recordDate(new Date('2026-12-15T04:57:00Z'), ['2026-12-14']), '2026-12-15');
+  // Monday 2 AM belongs to Sunday.
+  assert.equal(recordDate(new Date('2026-12-13T20:30:00Z'), ['2026-12-11']), '2026-12-13');
 });
 
 test('weekends and holidays are closed', () => {

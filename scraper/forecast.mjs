@@ -12,6 +12,22 @@ export function colomboDate(now = new Date()) {
   return new Date(now.getTime() + 330 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+/** The banks publish the day's rates by about 8:30 AM Sri Lanka time. */
+export const PUBLISH_CUTOFF_HOUR = 9;
+
+/**
+ * The calendar day a scrape belongs to. GitHub can start scheduled runs many hours
+ * late, so a run in the small hours still sees yesterday's rates: before 9 AM Colombo
+ * it counts as the day before, unless a bank already shows today's date.
+ */
+export function recordDate(now = new Date(), publishedDates = []) {
+  const today = colomboDate(now);
+  const colomboHour = new Date(now.getTime() + 330 * 60 * 1000).getUTCHours();
+  if (colomboHour >= PUBLISH_CUTOFF_HOUR) return today;
+  if (publishedDates.some((p) => typeof p === 'string' && p.slice(0, 10) >= today)) return today;
+  return addDays(today, -1);
+}
+
 export function addDays(isoDate, n) {
   const d = new Date(`${isoDate}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
