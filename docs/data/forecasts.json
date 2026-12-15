@@ -374,61 +374,61 @@
     },
     "2026-12-15": {
       "made_on": "2026-12-15",
-      "made_at": "2026-12-15T04:24:34.337Z",
+      "made_at": "2026-12-15T04:57:03.944Z",
       "series": {
         "hnb_eur_tt_buy": {
           "method": "last value (not enough history yet)",
           "based_on": 2,
           "last_observed": {
-            "date": "2026-12-14",
-            "value": 353.03
+            "date": "2026-12-15",
+            "value": 351.4998
           },
           "points": [
             {
               "date": "2026-12-16",
-              "value": 353.03,
+              "value": 351.4998,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-17",
-              "value": 353.03,
+              "value": 351.4998,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-18",
-              "value": 353.03,
+              "value": 351.4998,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-19",
-              "value": 353.03,
+              "value": 351.4998,
               "lo": null,
               "hi": null,
               "closed": "Saturday"
             },
             {
               "date": "2026-12-20",
-              "value": 353.03,
+              "value": 351.4998,
               "lo": null,
               "hi": null,
               "closed": "Sunday"
             },
             {
               "date": "2026-12-21",
-              "value": 353.03,
+              "value": 351.4998,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-22",
-              "value": 353.03,
+              "value": 351.4998,
               "lo": null,
               "hi": null,
               "closed": null
@@ -439,55 +439,55 @@
           "method": "last value (not enough history yet)",
           "based_on": 2,
           "last_observed": {
-            "date": "2026-12-14",
-            "value": 328.75
+            "date": "2026-12-15",
+            "value": 329
           },
           "points": [
             {
               "date": "2026-12-16",
-              "value": 328.75,
+              "value": 329,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-17",
-              "value": 328.75,
+              "value": 329,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-18",
-              "value": 328.75,
+              "value": 329,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-19",
-              "value": 328.75,
+              "value": 329,
               "lo": null,
               "hi": null,
               "closed": "Saturday"
             },
             {
               "date": "2026-12-20",
-              "value": 328.75,
+              "value": 329,
               "lo": null,
               "hi": null,
               "closed": "Sunday"
             },
             {
               "date": "2026-12-21",
-              "value": 328.75,
+              "value": 329,
               "lo": null,
               "hi": null,
               "closed": null
             },
             {
               "date": "2026-12-22",
-              "value": 328.75,
+              "value": 329,
               "lo": null,
               "hi": null,
               "closed": null
