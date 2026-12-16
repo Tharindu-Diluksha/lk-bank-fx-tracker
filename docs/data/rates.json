@@ -49,11 +49,11 @@
       "date": "2026-12-16",
       "hnb_eur_tt_buy": 352.0678,
       "hnb_published": "2026-12-16",
-      "sampath_usd_tt_buy": 329.25,
-      "sampath_published": "2026-12-16T08:11:26",
+      "sampath_usd_tt_buy": 329.5,
+      "sampath_published": "2026-12-16T13:47:07",
       "closed": null,
-      "scraped_at": "2026-12-16T15:57:17.125Z"
+      "scraped_at": "2026-12-16T18:24:55.871Z"
     }
   ],
-  "updated_at": "2026-12-16T15:57:17.125Z"
+  "updated_at": "2026-12-16T18:24:55.871Z"
 }
