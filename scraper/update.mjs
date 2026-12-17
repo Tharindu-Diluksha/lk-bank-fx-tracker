@@ -1,4 +1,4 @@
-// Daily job: scrape both banks, save today's record, refresh the forecast,
+// Daily job: scrape the banks, save today's record, refresh the forecast,
 // and write a summary that the workflow turns into alerts.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -66,11 +66,11 @@ async function main() {
   const record = existing ? { ...existing } : { date: today };
   const others = records.filter((r) => r.date !== today);
 
-  const map = { hnb: ['hnb_eur_tt_buy', 'hnb_published'], sampath: ['sampath_usd_tt_buy', 'sampath_published'] };
-  for (const [bank, [key, pubKey]] of Object.entries(map)) {
+  for (const [key, { bank, ccy, publishedKey: pubKey }] of Object.entries(SERIES)) {
     const s = scraped[bank];
-    if (!s || s.error) {
-      const reason = `${SERIES[key].label}: ${s?.error || 'no result'}`;
+    const value = s?.values?.[ccy];
+    if (!s || s.error || typeof value !== 'number') {
+      const reason = `${SERIES[key].label}: ${s?.error || s?.errors?.[ccy] || 'no result'}`;
       // An earlier run already saved this day's rate, so a later miss loses nothing.
       const pub = existing?.[pubKey];
       const haveDay =
@@ -79,17 +79,17 @@ async function main() {
       else failures.push(reason);
       continue;
     }
-    const problem = validate(key, s.value, others);
+    const problem = validate(key, value, others);
     if (problem) {
       failures.push(`${SERIES[key].label}: rejected, ${problem}`);
       continue;
     }
-    record[key] = s.value;
+    record[key] = value;
     scrapedAny = true;
     let published = s.published;
     // If the page date can't be read on a closed day with an unchanged rate, it is the last published rate.
     const prevRec = others.filter((r) => r.date < today && typeof r[key] === 'number').at(-1);
-    if (!published && prevRec && prevRec[key] === s.value && closedReason(today, holidays)) published = prevRec[pubKey];
+    if (!published && prevRec && prevRec[key] === value && closedReason(today, holidays)) published = prevRec[pubKey];
     record[pubKey] = published;
   }
 

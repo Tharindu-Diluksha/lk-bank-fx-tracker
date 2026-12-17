@@ -1,8 +1,9 @@
 # LK bank FX tracker
 
-Tracks two Sri Lankan bank rates every day, straight from the banks' own websites (not CBSL):
+Tracks three Sri Lankan bank rates every day, straight from the banks' own websites (not CBSL):
 
 - **HNB** euro (EUR) telegraphic transfer (T/T) buying rate, from <https://www.hnb.lk/exchange-rates>
+- **HNB** US dollar (USD) T/T buying rate, from the same HNB page (tracked from 17 Dec 2026)
 - **Sampath Bank** US dollar (USD) T/T buying rate, from <https://www.sampath.lk/rates-and-charges?activeTab=exchange-rates>
 
 It keeps the history, makes a 7-day forecast, and charts the forecast against what actually happened, to help pick a good day to convert foreign currency to rupees.
@@ -16,7 +17,7 @@ Everything runs on free GitHub features: Actions for the daily job, the repo its
 | Part | Where |
 |---|---|
 | Daily job (about 10:47 AM, 1:13 PM, 3:43 PM and 7:07 PM Sri Lanka time) | `.github/workflows/daily.yml` |
-| Scraper (headless Chromium via Playwright, as both pages render with JavaScript) | `scraper/scrape.mjs` |
+| Scraper (headless Chromium via Playwright, as the pages render with JavaScript) | `scraper/scrape.mjs` |
 | Save the day, forecast, write alert summary | `scraper/update.mjs` |
 | Forecast and bank-holiday logic | `scraper/forecast.mjs` |
 | Email alerts via GitHub issues | `scraper/notify.mjs` |
@@ -29,7 +30,7 @@ The later runs are a safety net in case a bank updates late or an earlier run fa
 
 ### Data
 
-Each record in `rates.json` is one calendar day (Sri Lanka time). On weekends and bank holidays the banks don't publish, so the record holds the last published rate and `closed` names the reason. `hnb_published` / `sampath_published` show the date the bank's page gave for the rate.
+Each record in `rates.json` is one calendar day (Sri Lanka time). On weekends and bank holidays the banks don't publish, so the record holds the last published rate and `closed` names the reason. `hnb_published` / `sampath_published` show the date the bank's page gave for the rate (both HNB rates share `hnb_published`). Each rate is saved on its own, so if one bank or one currency can't be read, the others are still saved.
 
 ### Forecast
 

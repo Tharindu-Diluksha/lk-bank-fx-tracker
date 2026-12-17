@@ -1,6 +1,7 @@
 /* global Chart */
 const SERIES = [
   { key: 'hnb_eur_tt_buy', pub: 'hnb_published', id: 'hnb', bank: 'HNB', ccy: 'EUR', name: 'HNB EUR T/T buying' },
+  { key: 'hnb_usd_tt_buy', pub: 'hnb_published', id: 'hnbusd', bank: 'HNB', ccy: 'USD', name: 'HNB USD T/T buying' },
   { key: 'sampath_usd_tt_buy', pub: 'sampath_published', id: 'sampath', bank: 'Sampath', ccy: 'USD', name: 'Sampath USD T/T buying' },
 ];
 
@@ -94,21 +95,23 @@ function renderForecastTable(latestFc) {
     t.innerHTML = '<tr><td>No forecast yet.</td></tr>';
     return;
   }
-  const a = latestFc.series[SERIES[0].key]?.points || [];
-  const b = latestFc.series[SERIES[1].key]?.points || [];
-  const dates = [...new Set([...a, ...b].map((p) => p.date))].sort();
+  const cols = SERIES.map((s) => latestFc.series[s.key]?.points || []);
+  const dates = [...new Set(cols.flat().map((p) => p.date))].sort();
   const find = (pts, d) => pts.find((p) => p.date === d);
   const maxOpen = (pts) => Math.max(...pts.filter((p) => !p.closed).map((p) => p.value));
-  const [ma, mb] = [maxOpen(a), maxOpen(b)];
-  let html = `<thead><tr><th>Day</th><th>HNB EUR</th><th>Sampath USD</th><th>Note</th></tr></thead><tbody>`;
+  const maxes = cols.map(maxOpen);
+  let html = `<thead><tr><th>Day</th>${SERIES.map((s) => `<th>${s.bank} ${s.ccy}</th>`).join('')}<th>Note</th></tr></thead><tbody>`;
   for (const d of dates) {
-    const pa = find(a, d);
-    const pb = find(b, d);
-    const closed = pa?.closed || pb?.closed;
+    const ps = cols.map((pts) => find(pts, d));
+    const closed = ps.find((p) => p?.closed)?.closed;
     html += `<tr class="${closed ? 'closed' : ''}">
       <td>${niceDate(d)}</td>
-      <td class="${pa && !pa.closed && pa.value === ma ? 'hl' : ''}" title="${pa?.lo != null ? `likely range ${fmt(pa.lo)} – ${fmt(pa.hi)}` : ''}">${fmt(pa?.value)}</td>
-      <td class="${pb && !pb.closed && pb.value === mb ? 'hl' : ''}" title="${pb?.lo != null ? `likely range ${fmt(pb.lo)} – ${fmt(pb.hi)}` : ''}">${fmt(pb?.value)}</td>
+      ${ps
+        .map(
+          (p, i) =>
+            `<td class="${p && !p.closed && p.value === maxes[i] ? 'hl' : ''}" title="${p?.lo != null ? `likely range ${fmt(p.lo)} – ${fmt(p.hi)}` : ''}">${fmt(p?.value)}</td>`,
+        )
+        .join('')}
       <td>${closed ? `Banks closed (${esc(closed)}), previous rate carries over` : ''}</td>
     </tr>`;
   }
@@ -239,23 +242,24 @@ function renderCharts(records, forecasts, latestFc, rangeDays) {
 function renderHistory(records) {
   const t = document.getElementById('history-table');
   const rows = [...records].sort((a, b) => b.date.localeCompare(a.date));
-  let html = '<thead><tr><th>Date</th><th>HNB EUR</th><th>Sampath USD</th><th>Note</th></tr></thead><tbody>';
+  let html = `<thead><tr><th>Date</th>${SERIES.map((s) => `<th>${s.bank} ${s.ccy}</th>`).join('')}<th>Note</th></tr></thead><tbody>`;
   for (const r of rows) {
     const notes = [];
     if (r.closed) notes.push(`banks closed (${r.closed})`);
-    for (const s of SERIES) {
-      const pub = r[s.pub]?.slice(0, 10);
-      if (pub && pub !== r.date) notes.push(`${s.bank} rate from ${niceDate(pub)}`);
+    for (const pubKey of new Set(SERIES.map((s) => s.pub))) {
+      const pub = r[pubKey]?.slice(0, 10);
+      const bank = SERIES.find((s) => s.pub === pubKey).bank;
+      if (pub && pub !== r.date) notes.push(`${bank} rate from ${niceDate(pub)}`);
     }
-    html += `<tr class="${r.closed ? 'closed' : ''}"><td>${niceDate(r.date)}</td><td>${fmt(r.hnb_eur_tt_buy)}</td><td>${fmt(r.sampath_usd_tt_buy)}</td><td>${esc(notes.join('; '))}</td></tr>`;
+    html += `<tr class="${r.closed ? 'closed' : ''}"><td>${niceDate(r.date)}</td>${SERIES.map((s) => `<td>${fmt(r[s.key])}</td>`).join('')}<td>${esc(notes.join('; '))}</td></tr>`;
   }
   t.innerHTML = rows.length ? `${html}</tbody>` : '<tr><td>History starts with the first daily scrape.</td></tr>';
 
-  const csv = ['date,hnb_eur_tt_buy,hnb_published,sampath_usd_tt_buy,sampath_published,closed']
+  const csv = ['date,hnb_eur_tt_buy,hnb_usd_tt_buy,hnb_published,sampath_usd_tt_buy,sampath_published,closed']
     .concat(
       [...records]
         .sort((a, b) => a.date.localeCompare(b.date))
-        .map((r) => [r.date, r.hnb_eur_tt_buy ?? '', r.hnb_published ?? '', r.sampath_usd_tt_buy ?? '', r.sampath_published ?? '', r.closed ?? ''].join(',')),
+        .map((r) => [r.date, r.hnb_eur_tt_buy ?? '', r.hnb_usd_tt_buy ?? '', r.hnb_published ?? '', r.sampath_usd_tt_buy ?? '', r.sampath_published ?? '', r.closed ?? ''].join(',')),
     )
     .join('\n');
   document.getElementById('csv').href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));

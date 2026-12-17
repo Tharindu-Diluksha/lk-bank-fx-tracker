@@ -109,9 +109,17 @@ async function scrapeHnb(context) {
       null,
       { timeout: 45000 },
     );
-    const cell = await readTableCell(page, 'EUR', /telegraphic transfer buying|t\/?t buying/i);
-    const value = cell && parseNumber(cell.raw);
-    if (value == null) throw new Error(`HNB: EUR T/T buying cell not found (${JSON.stringify(cell)})`);
+    // One page lists every currency; read each one on its own so a missing row
+    // only loses that currency.
+    const values = {};
+    const errors = {};
+    for (const code of ['EUR', 'USD']) {
+      const cell = await readTableCell(page, code, /telegraphic transfer buying|t\/?t buying/i);
+      const value = cell && parseNumber(cell.raw);
+      if (value == null) errors[code] = `HNB: ${code} T/T buying cell not found (${JSON.stringify(cell)})`;
+      else values[code] = value;
+    }
+    if (!Object.keys(values).length) throw new Error(Object.values(errors).join('; '));
     // The "Last updated" date can render a moment after the table.
     await page
       .waitForFunction(() => /Last updated\s*:?\s*\d/i.test(document.body.textContent), null, { timeout: 15000 })
@@ -122,7 +130,7 @@ async function scrapeHnb(context) {
       const i = pageText.search(/Last updated/i);
       console.error(`HNB: could not read the page date near: ${JSON.stringify(pageText.slice(Math.max(i, 0), i + 120))}`);
     }
-    return { value, published, source: HNB_URL };
+    return { values, errors, published, source: HNB_URL };
   } catch (err) {
     await debugDump(page, 'hnb');
     throw err;
@@ -151,7 +159,7 @@ async function scrapeSampath(context) {
     if (value == null) throw new Error(`Sampath: USD T/T buying cell not found (${JSON.stringify(cell)})`);
     const pageText = await page.evaluate(() => document.body.innerText);
     const m = /Daily Exchange rates as at\s*([^\n]+)/i.exec(pageText);
-    return { value, published: m ? parseSampathTimestamp(m[1]) : null, source: SAMPATH_URL };
+    return { values: { USD: value }, published: m ? parseSampathTimestamp(m[1]) : null, source: SAMPATH_URL };
   } catch (err) {
     await debugDump(page, 'sampath');
     throw err;
@@ -174,7 +182,7 @@ async function withRetries(name, fn, attempts = 3) {
   throw lastErr;
 }
 
-/** Returns { hnb: {value, published} | {error}, sampath: {...} } */
+/** Returns { hnb: {values: {EUR, USD}, errors, published} | {error}, sampath: {values: {USD}, published} | {error} } */
 export async function scrapeAll() {
   const browser = await chromium.launch();
   const context = await browser.newContext({

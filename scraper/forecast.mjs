@@ -2,8 +2,9 @@
 // No network or file access here, so it is easy to unit test.
 
 export const SERIES = {
-  hnb_eur_tt_buy: { label: 'HNB EUR T/T buying', publishedKey: 'hnb_published' },
-  sampath_usd_tt_buy: { label: 'Sampath USD T/T buying', publishedKey: 'sampath_published' },
+  hnb_eur_tt_buy: { label: 'HNB EUR T/T buying', publishedKey: 'hnb_published', bank: 'hnb', ccy: 'EUR' },
+  hnb_usd_tt_buy: { label: 'HNB USD T/T buying', publishedKey: 'hnb_published', bank: 'hnb', ccy: 'USD' },
+  sampath_usd_tt_buy: { label: 'Sampath USD T/T buying', publishedKey: 'sampath_published', bank: 'sampath', ccy: 'USD' },
 };
 
 /** Today's date in Asia/Colombo as YYYY-MM-DD. */
