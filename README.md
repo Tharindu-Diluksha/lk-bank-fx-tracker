@@ -42,6 +42,10 @@ Each day's forecast is stored, so the chart can show what was predicted the day 
 
 `docs/data/holidays-lk.json` lists 2026 and 2027 holidays. Add next year's dates once the government gazettes them (the Central Bank's "Bank Holidays" page lists them), usually around mid-year.
 
+## Switching a bank off
+
+`config/banks.json` turns a bank's daily check on or off. A switched-off bank isn't scraped, forecast or alerted on, and its saved history stays on the dashboard, marked as paused. Sampath is switched off since 17 Dec 2026, when its site started blocking automated browsers; set `"enabled": true` to try it again.
+
 ## Alerts
 
 Both alerts arrive as GitHub issues that @mention you, which GitHub emails to you (check *Settings → Notifications → Email* if they don't arrive).

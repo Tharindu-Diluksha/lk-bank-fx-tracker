@@ -1,0 +1,5 @@
+{
+  "_help": "Set enabled to false to stop a bank's daily scrape (its saved history stays on the dashboard). Set it back to true to start again.",
+  "hnb": { "enabled": true },
+  "sampath": { "enabled": false, "paused_on": "2026-12-17", "note": "Paused: Sampath's site started blocking automated browsers with a bot check." }
+}

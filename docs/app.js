@@ -5,6 +5,10 @@ const SERIES = [
   { key: 'sampath_usd_tt_buy', pub: 'sampath_published', id: 'sampath', bank: 'Sampath', ccy: 'USD', name: 'Sampath USD T/T buying' },
 ];
 
+// Series switched off in config/banks.json (written to rates.json as "paused" by the daily job).
+let PAUSED = {};
+const isPaused = (s) => Boolean(PAUSED[s.key]);
+
 const fmt = (v, d = 4) => (typeof v === 'number' ? v.toFixed(d) : '–');
 const dayName = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
 const niceDate = (iso) =>
@@ -65,7 +69,10 @@ function renderCards(records, latestFc) {
     }
     let best = '';
     const pts = latestFc?.series?.[s.key]?.points;
-    if (pts?.length && last) {
+    if (isPaused(s)) {
+      const since = typeof PAUSED[s.key] === 'string' ? ` since ${niceDate(PAUSED[s.key])}` : '';
+      best = `Daily check paused${since}. Showing the last saved rate.`;
+    } else if (pts?.length && last) {
       const open = pts.filter((p) => !p.closed);
       const top = open.reduce((a, b) => (b.value > a.value ? b : a), open[0] || pts[0]);
       if (top) {
@@ -95,12 +102,13 @@ function renderForecastTable(latestFc) {
     t.innerHTML = '<tr><td>No forecast yet.</td></tr>';
     return;
   }
-  const cols = SERIES.map((s) => latestFc.series[s.key]?.points || []);
+  const shown = SERIES.filter((s) => !isPaused(s));
+  const cols = shown.map((s) => latestFc.series[s.key]?.points || []);
   const dates = [...new Set(cols.flat().map((p) => p.date))].sort();
   const find = (pts, d) => pts.find((p) => p.date === d);
   const maxOpen = (pts) => Math.max(...pts.filter((p) => !p.closed).map((p) => p.value));
   const maxes = cols.map(maxOpen);
-  let html = `<thead><tr><th>Day</th>${SERIES.map((s) => `<th>${s.bank} ${s.ccy}</th>`).join('')}<th>Note</th></tr></thead><tbody>`;
+  let html = `<thead><tr><th>Day</th>${shown.map((s) => `<th>${s.bank} ${s.ccy}</th>`).join('')}<th>Note</th></tr></thead><tbody>`;
   for (const d of dates) {
     const ps = cols.map((pts) => find(pts, d));
     const closed = ps.find((p) => p?.closed)?.closed;
@@ -268,6 +276,7 @@ function renderHistory(records) {
 (async function main() {
   const [rates, fc] = await Promise.all([load('data/rates.json', { records: [] }), load('data/forecasts.json', { forecasts: {} })]);
   const records = rates.records || [];
+  PAUSED = rates.paused || {};
   const forecasts = fc.forecasts || {};
   const latestDay = Object.keys(forecasts).sort().at(-1);
   const latestFc = latestDay ? forecasts[latestDay] : null;

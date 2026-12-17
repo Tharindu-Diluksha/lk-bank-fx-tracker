@@ -12,6 +12,7 @@ const FILES = {
   forecasts: path.join(DATA, 'forecasts.json'),
   holidays: path.join(DATA, 'holidays-lk.json'),
   alerts: path.join(ROOT, 'config', 'alerts.json'),
+  banks: path.join(ROOT, 'config', 'banks.json'),
   summary: path.join(ROOT, 'run-summary.json'),
 };
 
@@ -50,13 +51,23 @@ async function main() {
   const records = ratesFile.records;
   const forecasts = await readJson(FILES.forecasts, { forecasts: {} });
   const alerts = await readJson(FILES.alerts, {});
+  // Banks switched off in config/banks.json are not scraped, forecast or alerted on.
+  const banks = await readJson(FILES.banks, {});
+  const isOn = (bank) => banks[bank]?.enabled !== false;
+  const activeKeys = Object.keys(SERIES).filter((k) => isOn(SERIES[k].bank));
+  const paused = Object.fromEntries(
+    Object.keys(SERIES)
+      .filter((k) => !isOn(SERIES[k].bank))
+      .map((k) => [k, banks[SERIES[k].bank]?.paused_on || true]),
+  );
 
   // MOCK_SCRAPE lets you test the pipeline offline with a JSON result instead of the banks.
-  const scraped = process.env.MOCK_SCRAPE ? JSON.parse(process.env.MOCK_SCRAPE) : await scrapeAll();
+  const activeBanks = [...new Set(activeKeys.map((k) => SERIES[k].bank))];
+  const scraped = process.env.MOCK_SCRAPE ? JSON.parse(process.env.MOCK_SCRAPE) : await scrapeAll(activeBanks);
   console.log('Scraped:', JSON.stringify(scraped));
 
   // Which calendar day this run's rates belong to (a late night run saves yesterday's).
-  const today = process.env.FORCE_DATE || recordDate(now, [scraped.hnb?.published, scraped.sampath?.published]);
+  const today = process.env.FORCE_DATE || recordDate(now, activeBanks.map((b) => scraped[b]?.published));
   console.log(`Saving as ${today}`);
 
   const failures = [];
@@ -66,7 +77,8 @@ async function main() {
   const record = existing ? { ...existing } : { date: today };
   const others = records.filter((r) => r.date !== today);
 
-  for (const [key, { bank, ccy, publishedKey: pubKey }] of Object.entries(SERIES)) {
+  for (const key of activeKeys) {
+    const { bank, ccy, publishedKey: pubKey } = SERIES[key];
     const s = scraped[bank];
     const value = s?.values?.[ccy];
     if (!s || s.error || typeof value !== 'number') {
@@ -98,12 +110,13 @@ async function main() {
     record.scraped_at = now.toISOString();
     ratesFile.records = [...others, record].sort((a, b) => a.date.localeCompare(b.date));
     ratesFile.updated_at = now.toISOString();
+    ratesFile.paused = paused;
     await writeJson(FILES.rates, ratesFile);
   }
 
   // Forecast the 7 calendar days after today. Re-running the same day replaces that day's forecast.
   const fc = { made_on: today, made_at: now.toISOString(), series: {} };
-  for (const key of Object.keys(SERIES)) {
+  for (const key of activeKeys) {
     const f = forecastSeries(ratesFile.records, key, today, holidays, 7);
     if (f) fc.series[key] = f;
   }
@@ -114,7 +127,7 @@ async function main() {
 
   // Rate-target alerts: today's value at or above the user's threshold.
   const targetHits = [];
-  for (const key of Object.keys(SERIES)) {
+  for (const key of activeKeys) {
     const target = alerts[key]?.notify_at_or_above;
     const value = record[key];
     if (typeof target === 'number' && typeof value === 'number' && value >= target) {
@@ -125,7 +138,7 @@ async function main() {
   // A business day where a bank still shows an older date is worth noting (not a failure).
   const stale = [];
   if (!closedReason(today, holidays)) {
-    for (const key of Object.keys(SERIES)) {
+    for (const key of activeKeys) {
       const pub = record[SERIES[key].publishedKey];
       if (pub && pub.slice(0, 10) < today) stale.push(`${SERIES[key].label} still shows ${pub.slice(0, 10)}`);
     }

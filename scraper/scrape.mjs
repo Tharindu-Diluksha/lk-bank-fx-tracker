@@ -183,7 +183,7 @@ async function withRetries(name, fn, attempts = 3) {
 }
 
 /** Returns { hnb: {values: {EUR, USD}, errors, published} | {error}, sampath: {values: {USD}, published} | {error} } */
-export async function scrapeAll() {
+export async function scrapeAll(banks = ['hnb', 'sampath']) {
   const browser = await chromium.launch();
   const context = await browser.newContext({
     userAgent: UA,
@@ -197,6 +197,7 @@ export async function scrapeAll() {
       ['hnb', scrapeHnb],
       ['sampath', scrapeSampath],
     ]) {
+      if (!banks.includes(name)) continue;
       try {
         result[name] = await withRetries(name, () => fn(context));
       } catch (err) {
