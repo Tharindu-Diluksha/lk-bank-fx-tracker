@@ -53,7 +53,14 @@
       "sampath_published": "2026-12-16T13:47:07",
       "closed": null,
       "scraped_at": "2026-12-16T21:55:08.679Z"
+    },
+    {
+      "date": "2026-12-17",
+      "hnb_eur_tt_buy": 349.9705,
+      "hnb_published": "2026-12-17",
+      "closed": null,
+      "scraped_at": "2026-12-17T11:39:24.268Z"
     }
   ],
-  "updated_at": "2026-12-16T21:55:08.679Z"
+  "updated_at": "2026-12-17T11:39:24.268Z"
 }
