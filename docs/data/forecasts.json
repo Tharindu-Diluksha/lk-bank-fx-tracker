@@ -746,7 +746,7 @@
     },
     "2026-12-17": {
       "made_on": "2026-12-17",
-      "made_at": "2026-12-17T18:45:08.368Z",
+      "made_at": "2026-12-17T18:53:15.775Z",
       "series": {
         "hnb_eur_tt_buy": {
           "method": "damped trend (alpha 0.65, beta 0.3, phi 0.8)",
@@ -862,65 +862,6 @@
               "value": 329.4,
               "lo": null,
               "hi": null,
-              "closed": null
-            }
-          ]
-        },
-        "sampath_usd_tt_buy": {
-          "method": "last value (not enough history yet)",
-          "based_on": 4,
-          "last_observed": {
-            "date": "2026-12-16",
-            "value": 329.5
-          },
-          "points": [
-            {
-              "date": "2026-12-18",
-              "value": 329.5,
-              "lo": 328.52,
-              "hi": 330.48,
-              "closed": null
-            },
-            {
-              "date": "2026-12-19",
-              "value": 329.5,
-              "lo": 328.52,
-              "hi": 330.48,
-              "closed": "Saturday"
-            },
-            {
-              "date": "2026-12-20",
-              "value": 329.5,
-              "lo": 328.52,
-              "hi": 330.48,
-              "closed": "Sunday"
-            },
-            {
-              "date": "2026-12-21",
-              "value": 329.5,
-              "lo": 328.2998,
-              "hi": 330.7002,
-              "closed": null
-            },
-            {
-              "date": "2026-12-22",
-              "value": 329.5,
-              "lo": 328.1141,
-              "hi": 330.8859,
-              "closed": null
-            },
-            {
-              "date": "2026-12-23",
-              "value": 329.5,
-              "lo": 328.1141,
-              "hi": 330.8859,
-              "closed": "Unduvap Full Moon Poya"
-            },
-            {
-              "date": "2026-12-24",
-              "value": 329.5,
-              "lo": 327.9505,
-              "hi": 331.0495,
               "closed": null
             }
           ]
