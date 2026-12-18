@@ -1,15 +1,14 @@
 name: Daily exchange rates
 
 on:
-  # GitHub often starts scheduled runs hours late, most of all at the top or half of the hour,
-  # so the times use odd minutes and there are spare runs. Each run replaces the day's record,
-  # and a run before 9 AM Sri Lanka time saves the previous day's rates (see recordDate).
+  # Hourly from about 11 AM to 6 PM Sri Lanka time. GitHub often starts scheduled runs late,
+  # so there are spare slots and odd minutes. Once today's rates are saved (the bank's page
+  # shows today's date), the remaining scheduled runs that day skip (see scraper/should-run.mjs).
+  # A run before 9 AM Sri Lanka time counts as the previous day (see recordDate).
   # Only the last slot alerts on failure; the earlier ones stay quiet because another run follows.
   schedule:
-    - cron: '17 5 * * *'   # 10:47 AM Sri Lanka time
-    - cron: '43 7 * * *'   # 1:13 PM
-    - cron: '13 10 * * *'  # 3:43 PM
-    - cron: '37 13 * * *'  # 7:07 PM, the last try of the day (alerts if it fails)
+    - cron: '37 5-11 * * *'  # 11:07 AM to 5:07 PM Sri Lanka time, hourly
+    - cron: '37 12 * * *'    # 6:07 PM, the last try of the day (alerts if it fails)
   workflow_dispatch:
 
 permissions:
@@ -32,22 +31,33 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Scheduled runs stop here once today's rates are saved. Manual runs always scrape.
+      - name: Check if today is already saved
+        id: check
+        if: github.event_name == 'schedule'
+        run: node scraper/should-run.mjs
+
       - name: Install dependencies
+        if: steps.check.outputs.skip != 'true'
         run: npm ci
 
       - name: Cache Playwright browser
+        if: steps.check.outputs.skip != 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install Chromium
+        if: steps.check.outputs.skip != 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Run tests
+        if: steps.check.outputs.skip != 'true'
         run: npm test
 
       - name: Scrape, store and forecast
+        if: steps.check.outputs.skip != 'true'
         id: update
         env:
           DEBUG_DIR: debug
@@ -64,6 +74,7 @@ jobs:
           retention-days: 14
 
       - name: Commit data
+        if: steps.check.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -78,15 +89,15 @@ jobs:
           fi
 
       - name: Send alerts
-        if: always()
+        if: always() && steps.check.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           # Earlier scheduled runs stay quiet about failures: a later run tries again.
           # The last slot and manual runs alert.
-          QUIET_FAILURES: ${{ github.event_name == 'schedule' && github.event.schedule != '37 13 * * *' && '1' || '' }}
+          QUIET_FAILURES: ${{ github.event_name == 'schedule' && github.event.schedule != '37 12 * * *' && '1' || '' }}
         run: node scraper/notify.mjs
 
       - name: Mark run failed when a scrape failed
-        if: steps.update.outcome == 'failure' && (github.event_name != 'schedule' || github.event.schedule == '37 13 * * *')
+        if: steps.update.outcome == 'failure' && (github.event_name != 'schedule' || github.event.schedule == '37 12 * * *')
         run: exit 1

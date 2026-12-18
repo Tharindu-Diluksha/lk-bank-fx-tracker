@@ -79,3 +79,21 @@ test('with little history the forecast is the last value', () => {
   const f = forecastSeries(recs, 'hnb_eur_tt_buy', '2026-12-11', holidays, 7);
   assert.ok(f.points.every((p) => p.value === 352.8304));
 });
+
+import { dayIsDone } from '../scraper/should-run.mjs';
+
+test('a day counts as saved once every active bank shows that day', () => {
+  const banks = { hnb: { enabled: true }, sampath: { enabled: false } };
+  const fri = { date: '2026-12-18', hnb_eur_tt_buy: 351.6, hnb_usd_tt_buy: 329.4, hnb_published: '2026-12-18' };
+  assert.equal(dayIsDone([fri], '2026-12-18', holidays, banks), true);
+  // HNB still showed Thursday's rates: try again later.
+  assert.equal(dayIsDone([{ ...fri, hnb_published: '2026-12-17' }], '2026-12-18', holidays, banks), false);
+  // One currency missing.
+  assert.equal(dayIsDone([{ ...fri, hnb_usd_tt_buy: undefined }], '2026-12-18', holidays, banks), false);
+  // No record yet.
+  assert.equal(dayIsDone([], '2026-12-18', holidays, banks), false);
+  // Saturday: banks closed, so Friday's carried rate is enough.
+  assert.equal(dayIsDone([{ ...fri, date: '2026-12-19' }], '2026-12-19', holidays, banks), true);
+  // With Sampath switched on, its missing rate keeps the day open.
+  assert.equal(dayIsDone([fri], '2026-12-18', holidays, { hnb: { enabled: true } }), false);
+});
