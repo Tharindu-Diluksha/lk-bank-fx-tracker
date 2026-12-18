@@ -870,7 +870,7 @@
     },
     "2026-12-18": {
       "made_on": "2026-12-18",
-      "made_at": "2026-12-18T08:38:04.008Z",
+      "made_at": "2026-12-18T08:42:11.798Z",
       "series": {
         "hnb_eur_tt_buy": {
           "method": "damped trend (alpha 0.5, beta 0.3, phi 0.8)",
