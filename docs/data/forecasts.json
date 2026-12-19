@@ -991,6 +991,130 @@
           ]
         }
       }
+    },
+    "2026-12-19": {
+      "made_on": "2026-12-19",
+      "made_at": "2026-12-19T10:58:18.226Z",
+      "series": {
+        "hnb_eur_tt_buy": {
+          "method": "damped trend (alpha 0.5, beta 0.3, phi 0.8)",
+          "based_on": 6,
+          "last_observed": {
+            "date": "2026-12-18",
+            "value": 351.635
+          },
+          "points": [
+            {
+              "date": "2026-12-20",
+              "value": 351.635,
+              "lo": 349.16,
+              "hi": 354.11,
+              "closed": "Sunday"
+            },
+            {
+              "date": "2026-12-21",
+              "value": 351.0163,
+              "lo": 348.5413,
+              "hi": 353.4913,
+              "closed": null
+            },
+            {
+              "date": "2026-12-22",
+              "value": 350.8996,
+              "lo": 347.3994,
+              "hi": 354.3997,
+              "closed": null
+            },
+            {
+              "date": "2026-12-23",
+              "value": 350.8996,
+              "lo": 347.3994,
+              "hi": 354.3997,
+              "closed": "Unduvap Full Moon Poya"
+            },
+            {
+              "date": "2026-12-24",
+              "value": 350.8062,
+              "lo": 346.5194,
+              "hi": 355.093,
+              "closed": null
+            },
+            {
+              "date": "2026-12-25",
+              "value": 350.8062,
+              "lo": 346.5194,
+              "hi": 355.093,
+              "closed": "Christmas Day"
+            },
+            {
+              "date": "2026-12-26",
+              "value": 350.8062,
+              "lo": 346.5194,
+              "hi": 355.093,
+              "closed": "Saturday"
+            }
+          ]
+        },
+        "hnb_usd_tt_buy": {
+          "method": "last value (not enough history yet)",
+          "based_on": 2,
+          "last_observed": {
+            "date": "2026-12-18",
+            "value": 329.4
+          },
+          "points": [
+            {
+              "date": "2026-12-20",
+              "value": 329.4,
+              "lo": null,
+              "hi": null,
+              "closed": "Sunday"
+            },
+            {
+              "date": "2026-12-21",
+              "value": 329.4,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-22",
+              "value": 329.4,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-23",
+              "value": 329.4,
+              "lo": null,
+              "hi": null,
+              "closed": "Unduvap Full Moon Poya"
+            },
+            {
+              "date": "2026-12-24",
+              "value": 329.4,
+              "lo": null,
+              "hi": null,
+              "closed": null
+            },
+            {
+              "date": "2026-12-25",
+              "value": 329.4,
+              "lo": null,
+              "hi": null,
+              "closed": "Christmas Day"
+            },
+            {
+              "date": "2026-12-26",
+              "value": 329.4,
+              "lo": null,
+              "hi": null,
+              "closed": "Saturday"
+            }
+          ]
+        }
+      }
     }
   }
 }
