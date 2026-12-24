@@ -109,9 +109,17 @@
       "hnb_usd_tt_buy": 329.65,
       "closed": "Unduvap Full Moon Poya",
       "scraped_at": "2026-12-23T12:39:30.538Z"
+    },
+    {
+      "date": "2026-12-24",
+      "hnb_eur_tt_buy": 350.4374,
+      "hnb_published": "2026-12-24",
+      "hnb_usd_tt_buy": 329.65,
+      "closed": null,
+      "scraped_at": "2026-12-24T12:45:08.312Z"
     }
   ],
-  "updated_at": "2026-12-23T12:39:30.538Z",
+  "updated_at": "2026-12-24T12:45:08.312Z",
   "paused": {
     "sampath_usd_tt_buy": "2026-12-17"
   }
