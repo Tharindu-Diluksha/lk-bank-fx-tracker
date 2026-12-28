@@ -2107,6 +2107,130 @@
           ]
         }
       }
+    },
+    "2026-12-28": {
+      "made_on": "2026-12-28",
+      "made_at": "2026-12-28T14:55:52.554Z",
+      "series": {
+        "hnb_eur_tt_buy": {
+          "method": "damped trend (alpha 0.5, beta 0.3, phi 0.8)",
+          "based_on": 10,
+          "last_observed": {
+            "date": "2026-12-28",
+            "value": 350.7448
+          },
+          "points": [
+            {
+              "date": "2026-12-29",
+              "value": 350.4534,
+              "lo": 348.443,
+              "hi": 352.4637,
+              "closed": null
+            },
+            {
+              "date": "2026-12-30",
+              "value": 350.4382,
+              "lo": 347.5952,
+              "hi": 353.2813,
+              "closed": null
+            },
+            {
+              "date": "2026-12-31",
+              "value": 350.4261,
+              "lo": 346.9442,
+              "hi": 353.9081,
+              "closed": null
+            },
+            {
+              "date": "2027-01-01",
+              "value": 350.4165,
+              "lo": 346.3958,
+              "hi": 354.4371,
+              "closed": null
+            },
+            {
+              "date": "2027-01-02",
+              "value": 350.4165,
+              "lo": 346.3958,
+              "hi": 354.4371,
+              "closed": "Saturday"
+            },
+            {
+              "date": "2027-01-03",
+              "value": 350.4165,
+              "lo": 346.3958,
+              "hi": 354.4371,
+              "closed": "Sunday"
+            },
+            {
+              "date": "2027-01-04",
+              "value": 350.4087,
+              "lo": 345.9135,
+              "hi": 354.9039,
+              "closed": null
+            }
+          ]
+        },
+        "hnb_usd_tt_buy": {
+          "method": "damped trend (alpha 0.8, beta 0.3, phi 0.98)",
+          "based_on": 6,
+          "last_observed": {
+            "date": "2026-12-28",
+            "value": 330
+          },
+          "points": [
+            {
+              "date": "2026-12-29",
+              "value": 330.0647,
+              "lo": 329.7273,
+              "hi": 330.4022,
+              "closed": null
+            },
+            {
+              "date": "2026-12-30",
+              "value": 330.1856,
+              "lo": 329.7083,
+              "hi": 330.6628,
+              "closed": null
+            },
+            {
+              "date": "2026-12-31",
+              "value": 330.304,
+              "lo": 329.7194,
+              "hi": 330.8885,
+              "closed": null
+            },
+            {
+              "date": "2027-01-01",
+              "value": 330.42,
+              "lo": 329.745,
+              "hi": 331.095,
+              "closed": null
+            },
+            {
+              "date": "2027-01-02",
+              "value": 330.42,
+              "lo": 329.745,
+              "hi": 331.095,
+              "closed": "Saturday"
+            },
+            {
+              "date": "2027-01-03",
+              "value": 330.42,
+              "lo": 329.745,
+              "hi": 331.095,
+              "closed": "Sunday"
+            },
+            {
+              "date": "2027-01-04",
+              "value": 330.5337,
+              "lo": 329.7791,
+              "hi": 331.2884,
+              "closed": null
+            }
+          ]
+        }
+      }
     }
   }
 }
