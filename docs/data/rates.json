@@ -173,9 +173,17 @@
       "hnb_usd_tt_buy": 330.25,
       "closed": null,
       "scraped_at": "2026-12-31T13:26:16.292Z"
+    },
+    {
+      "date": "2027-01-01",
+      "hnb_eur_tt_buy": 346.269,
+      "hnb_published": "2027-01-01",
+      "hnb_usd_tt_buy": 330.5,
+      "closed": null,
+      "scraped_at": "2027-01-01T13:54:51.184Z"
     }
   ],
-  "updated_at": "2026-12-31T13:26:16.292Z",
+  "updated_at": "2027-01-01T13:54:51.184Z",
   "paused": {
     "sampath_usd_tt_buy": "2026-12-17"
   }
